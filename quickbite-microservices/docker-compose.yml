@@ -1,0 +1,78 @@
+# Whole platform in one command:      docker compose up -d --build
+# Demonstrate load balancing:         docker compose up -d --scale order-service=3
+# Only the database (run services from STS):   docker compose up -d postgres
+x-service: &service
+  restart: unless-stopped
+  environment: &env
+    EUREKA_URL: http://service-registry:8761/eureka
+    DB_URL: jdbc:postgresql://postgres:5432/quickbite
+    DB_USER: postgres
+    DB_PASSWORD: postgres
+    JWT_SECRET: ${JWT_SECRET:-quickbite-super-secret-key-change-me-in-production-0123456789}
+    INTERNAL_KEY: ${INTERNAL_KEY:-quickbite-internal-key}
+  depends_on:
+    postgres:
+      condition: service_healthy
+    service-registry:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: quickbite
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d quickbite"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  service-registry:
+    build: { context: ., args: { SERVICE: service-registry } }
+    restart: unless-stopped
+    ports:
+      - "8761:8761"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8761/actuator/health | grep -q UP || exit 1"]
+      interval: 8s
+      timeout: 4s
+      retries: 20
+
+  auth-service:
+    <<: *service
+    build: { context: ., args: { SERVICE: auth-service } }
+
+  restaurant-service:
+    <<: *service
+    build: { context: ., args: { SERVICE: restaurant-service } }
+
+  payment-service:
+    <<: *service
+    build: { context: ., args: { SERVICE: payment-service } }
+
+  # No fixed host port, so it can be scaled:  --scale order-service=3
+  order-service:
+    <<: *service
+    build: { context: ., args: { SERVICE: order-service } }
+
+  api-gateway:
+    <<: *service
+    build: { context: ., args: { SERVICE: api-gateway } }
+    ports:
+      - "8080:8080"
+    depends_on:
+      - auth-service
+      - restaurant-service
+      - payment-service
+      - order-service
+      - service-registry
+
+volumes:
+  pgdata:

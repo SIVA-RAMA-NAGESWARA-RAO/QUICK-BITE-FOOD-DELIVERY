@@ -1,0 +1,57 @@
+server:
+  port: ${PORT:8081}
+
+spring:
+  application:
+    name: auth-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/quickbite}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:root}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate.jdbc.time_zone: UTC
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+    registry-fetch-interval-seconds: 5
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${random.value}
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 15
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+quickbite:
+  jwt:
+    secret: ${JWT_SECRET:quickbite-super-secret-key-change-me-in-production-0123456789}
+    access-ttl-minutes: ${JWT_ACCESS_MINUTES:30}
+    refresh-ttl-days: 7
+  instance-path: /api/auth/_instance
+  security:
+    public-paths: /api/auth/register,/api/auth/login,/api/auth/otp/**,/api/auth/refresh,/api/auth/password/reset
+  otp:
+    ttl-minutes: 5
+    max-attempts: 5
+    resend-seconds: 20
+    # DEMO MODE: echo the OTP in the API response (and always log it) so Postman demos work without an SMS/e-mail
+    # gateway. Set OTP_EXPOSE=false in real deployments.
+    expose-in-response: ${OTP_EXPOSE:true}
+  login:
+    max-failed-attempts: 5
+    lock-minutes: 5
+  seed:
+    enabled: true

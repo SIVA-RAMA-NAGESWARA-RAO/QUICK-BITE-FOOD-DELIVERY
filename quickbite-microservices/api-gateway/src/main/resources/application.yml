@@ -1,0 +1,87 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      httpclient:
+        connect-timeout: 2000
+        response-timeout: 20s
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowed-origin-patterns: ${CORS_ORIGINS:http://localhost:*,http://127.0.0.1:*}
+            allowed-methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
+            allowed-headers: "*"
+            exposed-headers: X-RateLimit-Remaining,Retry-After
+            max-age: 3600
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_FIRST
+      routes:
+        # lb://<eureka service id>  ->  Spring Cloud LoadBalancer round-robins between every registered instance
+        - id: auth-service
+          uri: lb://auth-service
+          predicates:
+            - Path=/api/auth/**
+          filters:
+            - name: CircuitBreaker
+              args: { name: auth, fallbackUri: "forward:/fallback/auth" }
+            - name: Retry
+              args: { retries: 2, methods: GET, statuses: "BAD_GATEWAY,SERVICE_UNAVAILABLE", backoff: { firstBackoff: 100ms, maxBackoff: 500ms, factor: 2 } }
+        - id: restaurant-service
+          uri: lb://restaurant-service
+          predicates:
+            - Path=/api/restaurants/**
+          filters:
+            - name: CircuitBreaker
+              args: { name: restaurants, fallbackUri: "forward:/fallback/restaurants" }
+            - name: Retry
+              args: { retries: 2, methods: GET, statuses: "BAD_GATEWAY,SERVICE_UNAVAILABLE", backoff: { firstBackoff: 100ms, maxBackoff: 500ms, factor: 2 } }
+        - id: order-service
+          uri: lb://order-service
+          predicates:
+            - Path=/api/orders/**
+          filters:
+            - name: CircuitBreaker
+              args: { name: orders, fallbackUri: "forward:/fallback/orders" }
+            - name: Retry
+              args: { retries: 2, methods: GET, statuses: "BAD_GATEWAY,SERVICE_UNAVAILABLE", backoff: { firstBackoff: 100ms, maxBackoff: 500ms, factor: 2 } }
+        - id: payment-service
+          uri: lb://payment-service
+          predicates:
+            - Path=/api/payments/**
+          filters:
+            - name: CircuitBreaker
+              args: { name: payments, fallbackUri: "forward:/fallback/payments" }
+            - name: Retry
+              args: { retries: 2, methods: GET, statuses: "BAD_GATEWAY,SERVICE_UNAVAILABLE", backoff: { firstBackoff: 100ms, maxBackoff: 500ms, factor: 2 } }
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+    registry-fetch-interval-seconds: 5
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${random.value}
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 15
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway,circuitbreakers
+  endpoint:
+    health:
+      show-details: always
+
+quickbite:
+  jwt:
+    secret: ${JWT_SECRET:quickbite-super-secret-key-change-me-in-production-0123456789}
+  gateway:
+    # per client IP and minute. Login / OTP endpoints get the much stricter limit (brute force protection)
+    rate-limit-per-minute: ${RATE_LIMIT:600}
+    auth-rate-limit-per-minute: ${AUTH_RATE_LIMIT:30}

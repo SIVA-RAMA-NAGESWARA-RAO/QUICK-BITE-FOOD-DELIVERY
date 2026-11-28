@@ -1,0 +1,43 @@
+server:
+  port: ${PORT:8084}
+
+spring:
+  application:
+    name: payment-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/quickbite}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:root}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate.jdbc.time_zone: UTC
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+    registry-fetch-interval-seconds: 5
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${random.value}
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 15
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+quickbite:
+  jwt:
+    secret: ${JWT_SECRET:quickbite-super-secret-key-change-me-in-production-0123456789}
+  instance-path: /api/payments/_instance
+  # shared secret that order-service sends (X-Internal-Key) for service-to-service refunds. Stripped at the gateway.
+  internal-key: ${INTERNAL_KEY:quickbite-internal-key}

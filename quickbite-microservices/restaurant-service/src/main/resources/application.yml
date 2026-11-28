@@ -1,0 +1,50 @@
+server:
+  port: ${PORT:8082}
+
+spring:
+  application:
+    name: restaurant-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/quickbite}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:root}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate.jdbc.time_zone: UTC
+      hibernate.jdbc.batch_size: 30
+  cache:
+    type: caffeine
+    caffeine:
+      spec: maximumSize=500,expireAfterWrite=30s
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+    registry-fetch-interval-seconds: 5
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${random.value}
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 15
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+quickbite:
+  jwt:
+    secret: ${JWT_SECRET:quickbite-super-secret-key-change-me-in-production-0123456789}
+  instance-path: /api/restaurants/_instance
+  security:
+    public-get-paths: /api/restaurants,/api/restaurants/*,/api/restaurants/*/menu
+  seed:
+    enabled: true

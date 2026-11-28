@@ -1,0 +1,82 @@
+server:
+  port: ${PORT:8083}
+
+spring:
+  application:
+    name: order-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/quickbite}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:root}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate.jdbc.time_zone: UTC
+      hibernate.default_batch_fetch_size: 50
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+    registry-fetch-interval-seconds: 5
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${random.value}
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 15
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,circuitbreakers,retries
+  endpoint:
+    health:
+      show-details: always
+  health:
+    circuitbreakers:
+      enabled: true
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        register-health-indicator: true
+        ignore-exceptions:
+          - com.quickbite.common.exception.ApiException
+    instances:
+      restaurant-service:
+        base-config: default
+      payment-service:
+        base-config: default
+  retry:
+    configs:
+      default:
+        max-attempts: 3
+        wait-duration: 400ms
+        ignore-exceptions:
+          - com.quickbite.common.exception.ApiException
+          - io.github.resilience4j.circuitbreaker.CallNotPermittedException
+    instances:
+      restaurant-service:
+        base-config: default
+      payment-service:
+        base-config: default
+
+quickbite:
+  jwt:
+    secret: ${JWT_SECRET:quickbite-super-secret-key-change-me-in-production-0123456789}
+  instance-path: /api/orders/_instance
+  internal-key: ${INTERNAL_KEY:quickbite-internal-key}
+  clients:
+    connect-timeout-ms: 2000
+    read-timeout-ms: 5000
+  seed:
+    enabled: true
