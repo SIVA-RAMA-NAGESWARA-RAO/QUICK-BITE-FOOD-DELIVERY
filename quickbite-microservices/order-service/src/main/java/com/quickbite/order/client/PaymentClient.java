@@ -9,7 +9,6 @@ import io.github.resilience4j.retry.annotation.Retry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Component;
@@ -32,11 +31,12 @@ public class PaymentClient {
     private final ObjectMapper mapper;
     private final String internalKey;
 
-    public PaymentClient(@LoadBalanced RestClient.Builder builder, ObjectMapper mapper,
-                         @Value("${quickbite.internal-key}") String internalKey) {
+    public PaymentClient(RestClient.Builder builder, ObjectMapper mapper,
+                         @Value("${quickbite.internal-key}") String internalKey,
+                         @Value("${quickbite.clients.payment-url}") String baseUrl) {
         this.mapper = mapper;
         this.internalKey = internalKey;
-        this.http = builder.baseUrl("http://payment-service")
+        this.http = builder.baseUrl(baseUrl)
                 .defaultStatusHandler(HttpStatusCode::is4xxClientError, (req, res) -> {
                     throw ClientSupport.toApiException(mapper, res);
                 }).build();
