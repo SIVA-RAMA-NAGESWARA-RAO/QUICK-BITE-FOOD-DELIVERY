@@ -33,7 +33,7 @@ services:
       - key: SERVICE
         value: auth-service
       - key: EUREKA_URL
-        value: http://quickbite-service-registry:10000/eureka
+        value: https://quickbite-service-registry-dzy6.onrender.com/eureka
       - key: DB_URL
         value: jdbc:postgresql://aws-1-ap-south-1.pooler.supabase.com:6543/postgres?sslmode=require
       - key: DB_USER
@@ -59,7 +59,7 @@ services:
       - key: SERVICE
         value: restaurant-service
       - key: EUREKA_URL
-        value: http://quickbite-service-registry:10000/eureka
+        value: https://quickbite-service-registry-dzy6.onrender.com/eureka
       - key: DB_URL
         value: jdbc:postgresql://aws-1-ap-south-1.pooler.supabase.com:6543/postgres?sslmode=require
       - key: DB_USER
@@ -85,7 +85,7 @@ services:
       - key: SERVICE
         value: payment-service
       - key: EUREKA_URL
-        value: http://quickbite-service-registry:10000/eureka
+        value: https://quickbite-service-registry-dzy6.onrender.com/eureka
       - key: DB_URL
         value: jdbc:postgresql://aws-1-ap-south-1.pooler.supabase.com:6543/postgres?sslmode=require
       - key: DB_USER
@@ -113,7 +113,7 @@ services:
       - key: SERVICE
         value: order-service
       - key: EUREKA_URL
-        value: http://quickbite-service-registry:10000/eureka
+        value: https://quickbite-service-registry-dzy6.onrender.com/eureka
       - key: DB_URL
         value: jdbc:postgresql://aws-1-ap-south-1.pooler.supabase.com:6543/postgres?sslmode=require
       - key: DB_USER
@@ -141,7 +141,7 @@ services:
       - key: SERVICE
         value: api-gateway
       - key: EUREKA_URL
-        value: http://quickbite-service-registry:10000/eureka
+        value: https://quickbite-service-registry-dzy6.onrender.com/eureka
       - key: JWT_SECRET
         sync: false
       - key: CORS_ORIGINS
