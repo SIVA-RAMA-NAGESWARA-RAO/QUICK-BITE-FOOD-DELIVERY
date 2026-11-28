@@ -8,10 +8,10 @@ import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import io.github.resilience4j.retry.annotation.Retry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Component;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.client.RestClient;
 
 import java.math.BigDecimal;
@@ -31,9 +31,10 @@ public class RestaurantClient {
     private final RestClient http;
     private final ObjectMapper mapper;
 
-    public RestaurantClient(@LoadBalanced RestClient.Builder builder, ObjectMapper mapper) {
+    public RestaurantClient(RestClient.Builder builder, ObjectMapper mapper,
+                            @Value("${quickbite.clients.restaurant-url}") String baseUrl) {
         this.mapper = mapper;
-        this.http = builder.baseUrl("http://restaurant-service")
+        this.http = builder.baseUrl(baseUrl)
                 .defaultStatusHandler(HttpStatusCode::is4xxClientError, (req, res) -> {
                     throw ClientSupport.toApiException(mapper, res);
                 }).build();
