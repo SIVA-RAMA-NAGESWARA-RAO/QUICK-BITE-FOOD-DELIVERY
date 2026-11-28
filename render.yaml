@@ -1,0 +1,150 @@
+# QuickBite Render deployment — free plan only.
+# All services share the existing Supabase PostgreSQL database.
+# Each Docker service uses quickbite-microservices/Dockerfile with SERVICE as a build arg.
+
+services:
+  - type: web
+    name: quickbite-service-registry
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    rootDir: quickbite-microservices
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SERVICE
+        value: service-registry
+      - key: JAVA_OPTS
+        value: "-XX:MaxRAMPercentage=60 -XX:+UseSerialGC -XX:ActiveProcessorCount=1"
+
+  - type: web
+    name: quickbite-auth-service
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    rootDir: quickbite-microservices
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SERVICE
+        value: auth-service
+      - key: EUREKA_URL
+        value: http://quickbite-service-registry:10000/eureka
+      - key: DB_URL
+        value: jdbc:postgresql://aws-1-ap-south-1.pooler.supabase.com:6543/postgres?sslmode=require
+      - key: DB_USER
+        value: postgres.dupxfuolxuhtwvevdjhm
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: JAVA_OPTS
+        value: "-XX:MaxRAMPercentage=60 -XX:+UseSerialGC -XX:ActiveProcessorCount=1"
+
+  - type: web
+    name: quickbite-restaurant-service
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    rootDir: quickbite-microservices
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SERVICE
+        value: restaurant-service
+      - key: EUREKA_URL
+        value: http://quickbite-service-registry:10000/eureka
+      - key: DB_URL
+        value: jdbc:postgresql://aws-1-ap-south-1.pooler.supabase.com:6543/postgres?sslmode=require
+      - key: DB_USER
+        value: postgres.dupxfuolxuhtwvevdjhm
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: JAVA_OPTS
+        value: "-XX:MaxRAMPercentage=60 -XX:+UseSerialGC -XX:ActiveProcessorCount=1"
+
+  - type: web
+    name: quickbite-payment-service
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    rootDir: quickbite-microservices
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SERVICE
+        value: payment-service
+      - key: EUREKA_URL
+        value: http://quickbite-service-registry:10000/eureka
+      - key: DB_URL
+        value: jdbc:postgresql://aws-1-ap-south-1.pooler.supabase.com:6543/postgres?sslmode=require
+      - key: DB_USER
+        value: postgres.dupxfuolxuhtwvevdjhm
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: INTERNAL_KEY
+        sync: false
+      - key: JAVA_OPTS
+        value: "-XX:MaxRAMPercentage=60 -XX:+UseSerialGC -XX:ActiveProcessorCount=1"
+
+  - type: web
+    name: quickbite-order-service
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    rootDir: quickbite-microservices
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SERVICE
+        value: order-service
+      - key: EUREKA_URL
+        value: http://quickbite-service-registry:10000/eureka
+      - key: DB_URL
+        value: jdbc:postgresql://aws-1-ap-south-1.pooler.supabase.com:6543/postgres?sslmode=require
+      - key: DB_USER
+        value: postgres.dupxfuolxuhtwvevdjhm
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: INTERNAL_KEY
+        sync: false
+      - key: JAVA_OPTS
+        value: "-XX:MaxRAMPercentage=60 -XX:+UseSerialGC -XX:ActiveProcessorCount=1"
+
+  - type: web
+    name: quickbite-api-gateway
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    rootDir: quickbite-microservices
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SERVICE
+        value: api-gateway
+      - key: EUREKA_URL
+        value: http://quickbite-service-registry:10000/eureka
+      - key: JWT_SECRET
+        sync: false
+      - key: CORS_ORIGINS
+        value: https://quickbite-food-delivery-three.vercel.app
+      - key: JAVA_OPTS
+        value: "-XX:MaxRAMPercentage=60 -XX:+UseSerialGC -XX:ActiveProcessorCount=1"
