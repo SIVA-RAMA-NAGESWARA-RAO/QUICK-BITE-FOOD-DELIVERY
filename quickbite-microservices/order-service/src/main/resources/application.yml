@@ -18,14 +18,7 @@ spring:
 
 eureka:
   client:
-    service-url:
-      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
-    registry-fetch-interval-seconds: 5
-  instance:
-    prefer-ip-address: true
-    instance-id: ${spring.application.name}:${random.value}
-    lease-renewal-interval-in-seconds: 5
-    lease-expiration-duration-in-seconds: 15
+    enabled: false
 
 management:
   endpoints:
@@ -76,7 +69,9 @@ quickbite:
   instance-path: /api/orders/_instance
   internal-key: ${INTERNAL_KEY:quickbite-internal-key}
   clients:
-    connect-timeout-ms: 2000
-    read-timeout-ms: 5000
+    connect-timeout-ms: 5000
+    read-timeout-ms: 10000
+    payment-url: ${PAYMENT_SERVICE_URL:https://quickbite-payment-service-dzy6.onrender.com}
+    restaurant-url: ${RESTAURANT_SERVICE_URL:https://quickbite-restaurant-service-dzy6.onrender.com}
   seed:
     enabled: true
