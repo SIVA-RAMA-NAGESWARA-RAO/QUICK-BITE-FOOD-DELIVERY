@@ -33,7 +33,7 @@ services:
       - key: SERVICE
         value: auth-service
       - key: DB_URL
-        value: jdbc:postgresql://aws-1-ap-south-1.pooler.supabase.com:6543/postgres?sslmode=require
+        value: jdbc:postgresql://aws-1-ap-south-1.pooler.supabase.com:6543/postgres?sslmode=require&prepareThreshold=0
       - key: DB_USER
         value: postgres.dupxfuolxuhtwvevdjhm
       - key: DB_PASSWORD
@@ -57,7 +57,7 @@ services:
       - key: SERVICE
         value: restaurant-service
       - key: DB_URL
-        value: jdbc:postgresql://aws-1-ap-south-1.pooler.supabase.com:6543/postgres?sslmode=require
+        value: jdbc:postgresql://aws-1-ap-south-1.pooler.supabase.com:6543/postgres?sslmode=require&prepareThreshold=0
       - key: DB_USER
         value: postgres.dupxfuolxuhtwvevdjhm
       - key: DB_PASSWORD
@@ -81,7 +81,7 @@ services:
       - key: SERVICE
         value: payment-service
       - key: DB_URL
-        value: jdbc:postgresql://aws-1-ap-south-1.pooler.supabase.com:6543/postgres?sslmode=require
+        value: jdbc:postgresql://aws-1-ap-south-1.pooler.supabase.com:6543/postgres?sslmode=require&prepareThreshold=0
       - key: DB_USER
         value: postgres.dupxfuolxuhtwvevdjhm
       - key: DB_PASSWORD
@@ -107,7 +107,7 @@ services:
       - key: SERVICE
         value: order-service
       - key: DB_URL
-        value: jdbc:postgresql://aws-1-ap-south-1.pooler.supabase.com:6543/postgres?sslmode=require
+        value: jdbc:postgresql://aws-1-ap-south-1.pooler.supabase.com:6543/postgres?sslmode=require&prepareThreshold=0
       - key: DB_USER
         value: postgres.dupxfuolxuhtwvevdjhm
       - key: DB_PASSWORD
