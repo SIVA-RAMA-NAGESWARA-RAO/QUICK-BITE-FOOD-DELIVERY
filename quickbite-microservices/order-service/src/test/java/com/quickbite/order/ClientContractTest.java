@@ -38,8 +38,8 @@ class ClientContractTest {
         RestClient.Builder builder = RestClient.builder();
         server = MockRestServiceServer.bindTo(builder).build();
         ObjectMapper mapper = new ObjectMapper();
-        paymentClient = new PaymentClient(builder, mapper, "secret-key");
-        restaurantClient = new RestaurantClient(builder, mapper);
+        paymentClient = new PaymentClient(builder, mapper, "secret-key", "http://payment-service");
+        restaurantClient = new RestaurantClient(builder, mapper, "http://restaurant-service");
     }
 
     @Test
