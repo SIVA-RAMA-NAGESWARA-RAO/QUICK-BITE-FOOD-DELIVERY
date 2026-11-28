@@ -32,8 +32,6 @@ services:
     envVars:
       - key: SERVICE
         value: auth-service
-      - key: EUREKA_URL
-        value: https://quickbite-service-registry-dzy6.onrender.com/eureka
       - key: DB_URL
         value: jdbc:postgresql://aws-1-ap-south-1.pooler.supabase.com:6543/postgres?sslmode=require
       - key: DB_USER
@@ -58,8 +56,6 @@ services:
     envVars:
       - key: SERVICE
         value: restaurant-service
-      - key: EUREKA_URL
-        value: https://quickbite-service-registry-dzy6.onrender.com/eureka
       - key: DB_URL
         value: jdbc:postgresql://aws-1-ap-south-1.pooler.supabase.com:6543/postgres?sslmode=require
       - key: DB_USER
@@ -84,8 +80,6 @@ services:
     envVars:
       - key: SERVICE
         value: payment-service
-      - key: EUREKA_URL
-        value: https://quickbite-service-registry-dzy6.onrender.com/eureka
       - key: DB_URL
         value: jdbc:postgresql://aws-1-ap-south-1.pooler.supabase.com:6543/postgres?sslmode=require
       - key: DB_USER
@@ -112,8 +106,6 @@ services:
     envVars:
       - key: SERVICE
         value: order-service
-      - key: EUREKA_URL
-        value: https://quickbite-service-registry-dzy6.onrender.com/eureka
       - key: DB_URL
         value: jdbc:postgresql://aws-1-ap-south-1.pooler.supabase.com:6543/postgres?sslmode=require
       - key: DB_USER
@@ -124,6 +116,10 @@ services:
         sync: false
       - key: INTERNAL_KEY
         sync: false
+      - key: PAYMENT_SERVICE_URL
+        value: https://quickbite-payment-service-dzy6.onrender.com
+      - key: RESTAURANT_SERVICE_URL
+        value: https://quickbite-restaurant-service-dzy6.onrender.com
       - key: JAVA_OPTS
         value: "-XX:MaxRAMPercentage=60 -XX:+UseSerialGC -XX:ActiveProcessorCount=1"
 
@@ -140,11 +136,17 @@ services:
     envVars:
       - key: SERVICE
         value: api-gateway
-      - key: EUREKA_URL
-        value: https://quickbite-service-registry-dzy6.onrender.com/eureka
       - key: JWT_SECRET
         sync: false
       - key: CORS_ORIGINS
         value: https://quickbite-food-delivery-three.vercel.app
+      - key: AUTH_SERVICE_URL
+        value: https://quickbite-auth-service-dzy6.onrender.com
+      - key: RESTAURANT_SERVICE_URL
+        value: https://quickbite-restaurant-service-dzy6.onrender.com
+      - key: ORDER_SERVICE_URL
+        value: https://quickbite-order-service-dzy6.onrender.com
+      - key: PAYMENT_SERVICE_URL
+        value: https://quickbite-payment-service-dzy6.onrender.com
       - key: JAVA_OPTS
         value: "-XX:MaxRAMPercentage=60 -XX:+UseSerialGC -XX:ActiveProcessorCount=1"
